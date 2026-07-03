@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>여행 도시와 음식 선택</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      margin: 20px;
+      background-color: #ffffff;
+      color: #000000;
+    }
+    .selection-box {
+      border: 1px solid #84cc16;
+      padding: 15px;
+      display: inline-block;
+      margin-bottom: 25px;
+    }
+    .select-group {
+      display: inline-block;
+      vertical-align: top;
+      margin-right: 25px;
+    }
+    .select-group:last-child {
+      margin-right: 0;
+    }
+    .select-group span {
+      display: block;
+      margin-bottom: 8px;
+    }
+    select {
+      width: 150px;
+    }
+    .result-box {
+      border: 1px solid #84cc16;
+      padding: 15px;
+      display: inline-block;
+      min-width: 250px;
+      font-family: monospace;
+      font-size: 16px;
+      line-height: 1.6;
+      white-space: pre-wrap;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. 선택 양식 섹션 -->
+  <h3>여행 갑시다</h3>
+  <hr>
+  <div class="selection-box">
+    <div class="select-group">
+      <span>도시를 선택하세요</span>
+      <select id="city-select" size="3" onchange="updateChoice()">
+        <option value="파리" selected>파리</option>
+        <option value="뉴욕">뉴욕</option>
+        <option value="런던">런던</option>
+      </select>
+    </div>
+
+    <div class="select-group">
+      <span>음식을 선택하세요</span>
+      <select id="food-select" size="3" onchange="updateChoice()">
+        <option value="햄버거" selected>햄버거</option>
+        <option value="에스프레소 커피">에스프레소 커피</option>
+        <option value="치즈 케익">치즈 케익</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- 2. 결과 출력 섹션 -->
+  <h3>선택한 도시와 음식 보여주기</h3>
+  <hr>
+  <div class="result-box" id="result-display"></div>
+
+  <script>
+    const citySelect = document.getElementById("city-select");
+    const foodSelect = document.getElementById("food-select");
+    const resultDisplay = document.getElementById("result-display");
+
+    // 페이지가 구동되면 기존 스토리지를 조회해 값을 설정합니다.
+    window.onload = function() {
+      const city = localStorage.getItem("city") || "파리";
+      const food = localStorage.getItem("food") || "햄버거";
+
+      citySelect.value = city;
+      foodSelect.value = food;
+
+      // 스토리지에 동기화
+      localStorage.setItem("city", city);
+      localStorage.setItem("food", food);
+
+      renderDisplay(city, food);
+    };
+
+    /**
+     * 선택이 변경될 때마다 로컬 스토리지에 값을 쓰고 하단 결과를 갱신합니다.
+     */
+    function updateChoice() {
+      const city = citySelect.value;
+      const food = foodSelect.value;
+
+      localStorage.setItem("city", city);
+      localStorage.setItem("food", food);
+
+      renderDisplay(city, food);
+    }
+
+    /**
+     * 데이터를 바인딩하여 출력 상자에 뿌려줍니다.
+     */
+    function renderDisplay(city, food) {
+      resultDisplay.innerHTML = "city=" + city + "\n" + "food=" + food;
+    }
+  </script>
+</body>
+</html>

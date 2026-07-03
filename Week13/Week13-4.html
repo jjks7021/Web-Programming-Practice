@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>오디오 재생</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      margin: 20px;
+      background-color: #ffffff;
+      color: #000000;
+    }
+
+    table {
+      border-collapse: collapse;
+      margin-top: 15px;
+    }
+
+    tr {
+      border-bottom: 1px solid #000000;
+    }
+
+    td {
+      padding: 8px 12px;
+    }
+
+    button {
+      padding: 3px 8px;
+      cursor: pointer;
+      margin-left: 5px;
+    }
+  </style>
+</head>
+<body>
+
+  <h3>오디오 재생</h3>
+  <hr>
+
+  <!-- 웹 화면에 오디오 기본 컨트롤러 배치 -->
+  <audio id="audio" controls>
+    웹 브라우저가 audio 태그를 지원하지 않습니다.
+  </audio>
+
+  <!-- table 태그로 곡목 출력 -->
+  <table>
+    <tr>
+      <td>1</td>
+      <td>애국가</td>
+      <td>
+        <button onclick="playAudio('media/Aegukga.mp3')">재생</button>
+        <button onclick="stopAudio()">중지</button>
+      </td>
+    </tr>
+    <tr>
+      <td>2</td>
+      <td>Moon Glow</td>
+      <td>
+        <button onclick="playAudio('media/MoonGlow.mp3')">재생</button>
+        <button onclick="stopAudio()">중지</button>
+      </td>
+    </tr>
+    <tr>
+      <td>3</td>
+      <td>Embraceable You</td>
+      <td>
+        <button onclick="playAudio('media/EmbraceableYou.mp3')">재생</button>
+        <button onclick="stopAudio()">중지</button>
+      </td>
+    </tr>
+  </table>
+
+  <script>
+    // 오디오 DOM 객체 취득
+    const audio = document.getElementById("audio");
+
+    /**
+     * 지정한 음원 경로를 받아 재생합니다.
+     */
+    function playAudio(srcPath) {
+      audio.src = srcPath;
+      audio.play();
+    }
+
+    /**
+     * 재생 중인 오디오를 중지(일시중지)합니다.
+     */
+    function stopAudio() {
+      audio.pause();
+    }
+  </script>
+</body>
+</html>

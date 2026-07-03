@@ -1,0 +1,52 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <title>정답의 동적 삽입</title>
+
+    <script>
+      function showAnswer(obj, answerText) {
+        var parent = obj.parentElement;
+        if (parent.querySelector(".answer-div")) return;
+
+        var newDiv = document.createElement("div");
+        newDiv.innerHTML = answerText;
+        newDiv.className = "answer-div";
+
+        newDiv.onclick = function () {
+          var p = this.parentElement;
+          p.removeChild(this);
+        };
+        parent.appendChild(newDiv);
+      }
+    </script>
+  </head>
+  <body>
+    <h3>정답의 동적 삽입</h3>
+    <hr />
+    <div>
+      <p>
+        Q1. What is the learning technique that intelligent agents ought to take
+        actions in an environment in order to maximize the notion of cumulative
+        reward?
+      </p>
+      <button onclick="showAnswer(this, 'Reinforcement Learning')">A1.</button>
+    </div>
+
+    <div>
+      <p>
+        Q2. What is the learning technique that maps an input to an output based
+        on example input-output pairs?
+      </p>
+      <button onclick="showAnswer(this, 'Supervised Learning')">A2.</button>
+    </div>
+
+    <div>
+      <p>
+        Q3. What is the learning technique that learns patterns from untagged
+        data?
+      </p>
+      <button onclick="showAnswer(this, 'Unsupervised Learning')">A3.</button>
+    </div>
+  </body>
+</html>

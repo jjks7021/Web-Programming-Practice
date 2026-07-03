@@ -1,0 +1,60 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <title>라디오 버튼과 이미지 출력</title>
+    <script>
+      function changeImage() {
+        var found = null;
+        var fruits = document.getElementsByName("fruit"); //
+        var img = document.getElementById("fruitImg");
+
+        for (var i = 0; i < fruits.length; i++) {
+          if (fruits[i].checked == true) {
+            found = fruits[i];
+            break;
+          }
+        }
+
+        if (found != null) {
+          img.src = found.value;
+          img.style.display = "block";
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <h3>라디오 버튼을 클릭하면 이미지를 출력합니다.</h3>
+    <hr />
+    <form>
+      <input
+        type="radio"
+        name="fruit"
+        value="banana.png"
+        onclick="changeImage()"
+      />바나나
+      <input
+        type="radio"
+        name="fruit"
+        value="mango.png"
+        onclick="changeImage()"
+      />망고
+      <input
+        type="radio"
+        name="fruit"
+        value="apple.png"
+        onclick="changeImage()"
+      />사과
+    </form>
+    <p>
+      <img
+        id="fruitImg"
+        src=""
+        width="150"
+        height="150"
+        alt="과일 이미지"
+        style="display: none"
+      />
+    </p>
+  </body>
+</html>

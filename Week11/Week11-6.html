@@ -1,0 +1,98 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <title>눈 내리는 샤갈의 마을</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 0;
+        background-image: url("https://live.staticflickr.com/7144/6514109339_3179195b89_c.jpg");
+        background-size: cover;
+        background-position: center;
+        background-color: #111;
+        overflow: hidden;
+        height: 100vh;
+      }
+      .snow {
+        position: absolute;
+        color: #ffffff;
+        user-select: none;
+        top: -60px;
+      }
+    </style>
+    <script>
+      var SNOW_COUNT = 30;
+      var snows = [];
+      var flakeData = [];
+
+      function createSnowflakes() {
+        for (var i = 0; i < SNOW_COUNT; i++) {
+          var div = document.createElement("div");
+          div.className = "snow";
+          div.innerHTML = "*";
+          document.body.appendChild(div);
+
+          var startX = Math.random() * window.innerWidth;
+          var startY = Math.random() * window.innerHeight;
+          var speed = Math.random() * 3 + 2;
+
+          var size = Math.floor(Math.random() * 31) + 30;
+          div.style.fontSize = size + "px";
+
+          var angle = Math.random() * 360;
+          var radius = Math.random() * 2 + 1; // 좌우 흔들림 강도
+
+          div.style.left = startX + "px";
+          div.style.top = startY + "px";
+
+          snows.push(div);
+
+          // 크기 정보도 같이 저장해서 바닥 체크할 때 활용
+          flakeData.push({
+            baseX: startX,
+            y: startY,
+            speed: speed,
+            angle: angle,
+            radius: radius,
+            size: size,
+          });
+        }
+      }
+
+      function fall() {
+        var windowHeight = window.innerHeight;
+        var windowWidth = window.innerWidth;
+
+        for (var i = 0; i < SNOW_COUNT; i++) {
+          // 아래로 떨어지는 로직
+          flakeData[i].y += flakeData[i].speed;
+
+          // 코사인을 이용한 좌우 흔들림 로직
+          flakeData[i].angle += 0.05;
+          var currentX =
+            flakeData[i].baseX +
+            Math.cos(flakeData[i].angle) * flakeData[i].radius * 10;
+
+          // 바닥 영역에 닿으면 초기화
+          if (flakeData[i].y >= windowHeight - flakeData[i].size) {
+            flakeData[i].y = -flakeData[i].size - 10;
+            flakeData[i].baseX = Math.random() * windowWidth;
+            flakeData[i].speed = Math.random() * 3 + 2;
+            flakeData[i].angle = Math.random() * 360;
+          }
+
+          // 화면 갱신
+          snows[i].style.top = flakeData[i].y + "px";
+          snows[i].style.left = currentX + "px";
+        }
+      }
+
+      window.onload = function () {
+        createSnowflakes();
+        setInterval(fall, 40);
+      };
+    </script>
+  </head>
+  <body></body>
+</html>

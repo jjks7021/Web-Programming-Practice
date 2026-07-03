@@ -1,0 +1,32 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <title>이벤트 객체의 target</title>
+    <script>
+      function over(e) {
+        e.target.style.textDecoration = "underline";
+      }
+      function out(e) {
+        e.target.style.textDecoration = "none";
+      }
+
+      window.onload = function () {
+        var spanList = document.getElementsByTagName("span");
+        for (var i = 0; i < spanList.length; i++) {
+          spanList[i].onmouseover = over;
+          spanList[i].onmouseout = out;
+        }
+      };
+    </script>
+  </head>
+  <body>
+    <h3>span 태그에만 onmouseover/onmouseout</h3>
+    <hr />
+    <p>
+      span 태그에 대해서만 <span>마우스</span>가 올라올 때 밑줄이 그어지고
+      마우스가 내려갈 때 밑줄이 사라지도록 <span>자바스크립트 코드</span>를
+      작성한다.
+    </p>
+  </body>
+</html>

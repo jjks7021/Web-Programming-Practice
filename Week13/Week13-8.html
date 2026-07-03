@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>포스트잇</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      margin: 20px;
+      background-color: #ffffff;
+      color: #000000;
+    }
+    .form-group {
+      margin-bottom: 10px;
+    }
+    .form-group label {
+      display: inline-block;
+      width: 80px;
+      vertical-align: top;
+    }
+    textarea {
+      width: 300px;
+      height: 100px;
+    }
+    button {
+      padding: 3px 8px;
+      cursor: pointer;
+      margin-top: 5px;
+      margin-bottom: 20px;
+    }
+    .memo-list {
+      margin-top: 15px;
+    }
+    .memo-item {
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+    }
+    .memo-num {
+      border: 1px solid #4ade80;
+      color: #15803d;
+      padding: 2px 8px;
+      margin-right: 10px;
+      font-weight: bold;
+      border-radius: 2px;
+      display: inline-block;
+    }
+    .memo-title {
+      font-weight: bold;
+      margin-right: 10px;
+    }
+    .memo-content {
+      color: #4b5563;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. 포스트잇 입력 섹션 -->
+  <h3>포스트잇</h3>
+  <hr>
+  <div class="form-group">
+    <label for="title">제목</label>
+    <input type="text" id="title" style="width: 300px;">
+  </div>
+  <div class="form-group">
+    <label for="content">메모입력</label>
+    <textarea id="content"></textarea>
+  </div>
+  <button onclick="saveMemo()">저장</button>
+
+  <!-- 2. 포스트잇 출력 섹션 -->
+  <h3>포스트잇 출력</h3>
+  <hr>
+  <div class="memo-list" id="memo-container"></div>
+
+  <script>
+    const container = document.getElementById("memo-container");
+
+    // 페이지 로드 시 로컬 스토리지 데이터 출력
+    window.onload = function() {
+      renderMemos();
+    };
+
+    /**
+     * 입력 값을 가져와 로컬 스토리지에 새 메모를 등록하고 목록을 리프레시합니다.
+     */
+    function saveMemo() {
+      const title = document.getElementById("title").value.trim();
+      const content = document.getElementById("content").value.trim();
+
+      if (!title || !content) {
+        alert("제목과 내용을 입력해주세요!");
+        return;
+      }
+
+      // 로컬 스토리지에 저장
+      localStorage.setItem(title, content);
+      
+      // 입력 폼 비우기
+      document.getElementById("title").value = "";
+      document.getElementById("content").value = "";
+
+      // 목록 갱신
+      renderMemos();
+    }
+
+    /**
+     * 로컬 스토리지의 모든 메모를 리스트업하여 출력합니다.
+     */
+    function renderMemos() {
+      container.innerHTML = "";
+
+      if (localStorage.length === 0) {
+        container.innerHTML = "저장된 포스트잇이 없습니다.";
+        return;
+      }
+
+      let count = 1;
+      // 로컬 스토리지 순회
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        const val = localStorage.getItem(key);
+
+        // 다른 예제 데이터(일기 날짜나 여행 설정)는 제외하고 필터링
+        if (!isDateKey(key) && key !== "city" && key !== "food") {
+          const itemDiv = document.createElement("div");
+          itemDiv.className = "memo-item";
+          itemDiv.innerHTML = `
+            <span class="memo-num">${count}</span>
+            <span class="memo-title">${key}</span>
+            <span class="memo-content">${val}</span>
+          `;
+          container.appendChild(itemDiv);
+          count++;
+        }
+      }
+
+      if (count === 1) {
+        container.innerHTML = "저장된 포스트잇이 없습니다.";
+      }
+    }
+
+    /**
+     * 날짜 패턴 감지 헬퍼 함수
+     */
+    function isDateKey(key) {
+      const datePattern = /^\d{4}\.\d{1,2}\.\d{1,2}$/;
+      return datePattern.test(key);
+    }
+  </script>
+</body>
+</html>

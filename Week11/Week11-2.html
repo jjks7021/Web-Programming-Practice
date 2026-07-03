@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>div 태그에 시계 만들기</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      margin: 20px;
+      background-color: #ffffff;
+      color: #000000;
+    }
+
+    #clock-box {
+      border: 1px solid black;
+      display: inline-block;
+      padding: 5px 10px;
+      font-size: 20px;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+
+  <h3>div 태그에 시계 만들기</h3>
+  <hr>
+
+  <!-- 시계 숫자가 실시간으로 출력될 div 상자 -->
+  <div id="clock-box">시계 준비 중...</div>
+
+  <script>
+    // 시계 텍스트를 담을 DOM 객체 참조
+    const clockBox = document.getElementById("clock-box");
+    
+    // 타이머 ID를 기록하기 위한 전역 변수
+    let timerId = null;
+
+    // 페이지 시작과 동시에 시계 작동 개시
+    window.onload = function() {
+      startClock();
+    };
+
+    /**
+     * 시계를 시작하고 1초 간격으로 반복하여 현재 시간을 갱신합니다.
+     */
+    function startClock() {
+      // 1. 현재 Date 객체를 생성합니다.
+      const now = new Date();
+
+      // 2. 시간 정보를 포맷팅합니다. (오전/오후 시:분:초)
+      let hours = now.getHours();
+      const minutes = now.getMinutes();
+      const seconds = now.getSeconds();
+
+      // 오전/오후 구분을 위한 텍스트 지정 및 12시간제 변환
+      let ampm = "오전";
+      if (hours >= 12) {
+        ampm = "오후";
+        if (hours > 12) {
+          hours -= 12;
+        }
+      } else if (hours === 0) {
+        hours = 12;
+      }
+
+      // 분과 초가 10 미만일 때 자릿수를 맞추기 위해 0을 패딩해 줍니다.
+      const formattedMin = minutes < 10 ? "0" + minutes : minutes;
+      const formattedSec = seconds < 10 ? "0" + seconds : seconds;
+
+      // 최종 시각 텍스트 완성
+      const timeString = ampm + " " + hours + ":" + formattedMin + ":" + formattedSec;
+
+      // 3. 화면 div 상자에 문자열을 업데이트합니다.
+      clockBox.innerHTML = timeString;
+
+      // 4. 1000밀리초(1초) 후에 자기 자신(startClock)을 다시 호출하도록 setTimeout을 등록합니다.
+      timerId = setTimeout(startClock, 1000);
+    }
+  </script>
+</body>
+</html>

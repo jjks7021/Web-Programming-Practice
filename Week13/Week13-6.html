@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>곱셈하기</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      margin: 20px;
+      background-color: #ffffff;
+      color: #000000;
+    }
+
+    input[type="text"] {
+      width: 100px;
+    }
+
+    button {
+      margin-left: 5px;
+      margin-right: 5px;
+      padding: 3px 8px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <h3>곱셈하기</h3>
+  <hr>
+
+  <!-- 곱셈 수평 일렬 폼 레이아웃 -->
+  <input type="text" id="num1" value="0">
+  x
+  <input type="text" id="num2" value="0">
+  <button onclick="requestMultiply()">곱하기</button>
+  <input type="text" id="result" value="0" readonly>
+
+  <script>
+    // 웹 워커 인스턴스 저장용 변수
+    let multiplyWorker = null;
+
+    // 페이지 시작 시 웹 워커 초기화
+    window.onload = function() {
+      if (typeof(Worker) !== "undefined") {
+        // multiply.js 워커 파일을 로드합니다.
+        multiplyWorker = new Worker("multiply.js");
+
+        // 워커 결과 수신 리스너 등록
+        multiplyWorker.onmessage = function(event) {
+          // 계산된 값을 결과 필드에 대입
+          document.getElementById("result").value = event.data;
+        };
+      } else {
+        alert("이 브라우저는 웹 워커를 지원하지 않습니다.");
+      }
+    };
+
+    /**
+     * 곱하기 버튼 클릭 시 워커 스레드로 연산을 전송합니다.
+     */
+    function requestMultiply() {
+      const val1 = parseFloat(document.getElementById("num1").value);
+      const val2 = parseFloat(document.getElementById("num2").value);
+
+      // 예외 입력 검사
+      if (isNaN(val1) || isNaN(val2)) {
+        alert("올바른 숫자를 입력해 주세요.");
+        return;
+      }
+
+      if (multiplyWorker) {
+        // 객체 구조로 두 숫자를 워커로 전송
+        multiplyWorker.postMessage({
+          num1: val1,
+          num2: val2
+        });
+      }
+    }
+  </script>
+</body>
+</html>

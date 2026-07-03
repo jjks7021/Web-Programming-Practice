@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Javascript Canvas Game</title>
+    <style>
+      body {
+        font-family: sans-serif;
+        padding: 20px;
+        background-color: #ffffff;
+      }
+      /* 캔버스 스타일: 예시 화면의 핫핑크 배경색 적용 */
+      canvas {
+        display: block;
+        background-color: #ff00ff; /* 핫핑크(마젠타) 배경 */
+        border: 1px solid #000;
+      }
+      /* 하단 컨트롤러 영역 레이아웃 */
+      .controls {
+        margin-top: 10px;
+        font-size: 14px;
+        line-height: 1.6;
+      }
+      .controls label {
+        display: inline-block;
+        width: 55px;
+      }
+      .controls input {
+        width: 70px;
+        padding: 2px;
+        margin-bottom: 4px;
+        border: 1px solid #767676;
+      }
+      .controls button {
+        padding: 2px 15px;
+        cursor: pointer;
+      }
+      .score-board {
+        margin-bottom: 4px;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="gameCanvas" width="500" height="350"></canvas>
+
+    <div class="controls">
+      <div>
+        <label for="velocity">Velocity</label>
+        <input type="number" id="velocity" value="30" />
+        <label for="angle" style="margin-left: 20px; width: 45px">Angle</label>
+        <input type="number" id="angle" value="45" />
+      </div>
+      <div class="score-board">Score = <span id="score">0</span></div>
+      <button id="startBtn" onclick="fireBall()">Start</button>
+    </div>
+
+    <script>
+      const canvas = document.getElementById("gameCanvas");
+      const ctx = canvas.getContext("2d");
+
+      // 게임 상태 변수
+      let score = 0;
+      let timerId = null;
+
+      // 공(Ball) 관련 물리 변수
+      let ballX, ballY;
+      let ballVx, ballVy;
+      const ballRadius = 8; // 예시 화면 크기의 검은 점
+      const g = 0.4; // 중력 가속도 수치
+
+      // 목표물(휴지통 아이콘) 크기 및 고정 위치 설정
+      const targetX = 400;
+      const targetY = 100;
+      const targetWidth = 45;
+      const targetHeight = 60;
+
+      // [핵심] 휴지통 모양을 캔버스 선형 그래픽(Canvas Path)으로 직접 그리는 함수
+      function drawTrashCan() {
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = "#000000"; // 검은색 선
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+
+        // 1. 휴지통 몸체 (U자 형태)
+        ctx.beginPath();
+        ctx.moveTo(targetX, targetY + 15);
+        ctx.lineTo(targetX + 5, targetY + targetHeight);
+        ctx.lineTo(targetX + targetWidth - 5, targetY + targetHeight);
+        ctx.lineTo(targetX + targetWidth, targetY + 15);
+        ctx.stroke();
+
+        // 2. 휴지통 뚜껑 손잡이 및 상단 바
+        ctx.beginPath();
+        ctx.moveTo(targetX - 5, targetY + 15);
+        ctx.lineTo(targetX + targetWidth + 5, targetY + 15);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(targetX + 13, targetY + 15);
+        ctx.lineTo(targetX + 13, targetY + 5);
+        ctx.lineTo(targetX + targetWidth - 13, targetY + 5);
+        ctx.lineTo(targetX + targetWidth - 13, targetY + 15);
+        ctx.stroke();
+
+        // 3. 휴지통 내부 세로선들
+        ctx.lineWidth = 3;
+        const step = targetWidth / 4;
+        for (let i = 1; i <= 3; i++) {
+          ctx.beginPath();
+          ctx.moveTo(targetX + step * i, targetY + 25);
+          ctx.lineTo(targetX + step * i, targetY + targetHeight - 8);
+          ctx.stroke();
+        }
+      }
+
+      // 기본 화면 기동 (첫 시작 시 배경 세팅)
+      function initGame() {
+        // [조건] 예시 초기 화면처럼 첫 기동 시에는 화면을 다 지우고 발사 위치에 검은 점 하나와 휴지통만 배치
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        drawTrashCan();
+
+        // 초기 공의 시작 위치 (좌측 하단 바닥 근처)
+        ballX = 15;
+        ballY = canvas.height - 20;
+
+        // 초기 공 그리기
+        ctx.fillStyle = "#000000";
+        ctx.beginPath();
+        ctx.arc(ballX, ballY, ballRadius, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 포탄 발사 함수 (Start 버튼 클릭)
+      function fireBall() {
+        // 날아가고 있는 공이 있다면 애니메이션 중단 후 현재 화면 유지하며 재시작
+        if (timerId) clearInterval(timerId);
+
+        // 공 위치 시작점으로 세팅
+        ballX = 15;
+        ballY = canvas.height - 20;
+
+        // 입력값 취득
+        const velocity = Number(document.getElementById("velocity").value);
+        const angle = Number(document.getElementById("angle").value);
+
+        // 호도법 변환 공식 적용
+        const angleR = (angle * Math.PI) / 180;
+
+        // 초기 분할 속도 연산
+        ballVx = velocity * Math.cos(angleR) * 0.25; // 캔버스 스케일에 맞춰 속도 보정 계수 곱함
+        ballVy = -velocity * Math.sin(angleR) * 0.25;
+
+        // 실시간 물리 연산 가동
+        timerId = setInterval(updatePhysics, 1000 / 60);
+      }
+
+      // 실시간 궤적 연산 루프 함수
+      function updatePhysics() {
+        // [핵심] 예시 스크린샷처럼 궤적 점들이 누적되어 남아있어야 하므로 ctx.clearRect()를 절대 하지 않습니다!
+
+        // 공 변위 수식 반영
+        ballVy = ballVy + g;
+        ballY = ballY + ballVy;
+        ballX = ballX + ballVx;
+
+        // 새로운 위치에 검은색 점(●)을 찍어 누적시킴
+        ctx.fillStyle = "#000000";
+        ctx.beginPath();
+        ctx.arc(ballX, ballY, ballRadius, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 충돌 감지 판정 (공이 휴지통 아이콘 바운딩 박스 안으로 진입했는지 체크)
+        if (
+          ballX + ballRadius > targetX &&
+          ballX - ballRadius < targetX + targetWidth &&
+          ballY + ballRadius > targetY &&
+          ballY - ballRadius < targetY + targetHeight
+        ) {
+          clearInterval(timerId);
+          timerId = null;
+
+          // 스코어 증가 및 UI 업데이트
+          score += 1;
+          document.getElementById("score").innerText = score;
+
+          // 맞춘 후 잔상 리셋하고 새 게임 상태 유도
+          setTimeout(() => {
+            initGame();
+          }, 800);
+          return;
+        }
+
+        // 화면을 아예 벗어난 경우 (바닥이나 오른쪽 벽 이탈 시 멈춤)
+        if (
+          ballX > canvas.width + 10 ||
+          ballY > canvas.height + 10 ||
+          ballX < -10
+        ) {
+          clearInterval(timerId);
+          timerId = null;
+
+          // 실패 시 1초 뒤 화면을 비우고 다시 초기 상태로 리셋
+          setTimeout(() => {
+            initGame();
+          }, 1000);
+        }
+      }
+
+      // 웹 페이지가 열리면 즉시 초기 게임판 구성
+      window.onload = initGame;
+    </script>
+  </body>
+</html>

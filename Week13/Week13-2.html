@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>갬블링 게임</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      margin: 20px;
+      background-color: #ffffff;
+      color: #000000;
+    }
+
+    .number-box {
+      display: inline-block;
+      width: 90px;
+      height: 120px;
+      border: 2px solid magenta;
+      font-size: 60px;
+      font-weight: bold;
+      color: blue; /* 숫자는 파란색 */
+      text-align: center;
+      line-height: 120px;
+      cursor: pointer;
+      margin-right: 15px;
+      user-select: none;
+      font-family: monospace;
+    }
+
+    #result-msg {
+      margin-top: 20px;
+      font-size: 20px;
+      font-style: italic;
+      color: magenta;
+      cursor: pointer;
+      display: inline-block;
+    }
+  </style>
+</head>
+<body>
+
+  <h3>갬블링 게임</h3>
+  <p>각 숫자를 클릭하면 0에서 2사이의 난수로 바뀝니다. 모두 같은 수가 나오면 승리합니다.</p>
+  <hr>
+
+  <!-- 3개의 갬블링 숫자 박스 -->
+  <div class="number-box" id="box1" onclick="rollBox(0)">0</div>
+  <div class="number-box" id="box2" onclick="rollBox(1)">0</div>
+  <div class="number-box" id="box3" onclick="rollBox(2)">0</div>
+
+  <!-- 결과 메시지 출력부 -->
+  <div id="result-msg"></div>
+
+  <script>
+    // 숫자 박스 엘리먼트 배열 바인딩
+    const boxes = [
+      document.getElementById("box1"),
+      document.getElementById("box2"),
+      document.getElementById("box3")
+    ];
+    const resultMsg = document.getElementById("result-msg");
+
+    // 게임 상태 변수
+    let isClicked = [false, false, false];
+    let boxValues = [0, 0, 0];
+    let isGameOver = false;
+
+    /**
+     * 특정 숫자 상자를 굴려 0~2 사이의 난수를 반환하고 표시합니다.
+     */
+    function rollBox(idx) {
+      if (isGameOver) return; // 이미 판정이 완료되었으면 작동 차단
+
+      // 0~2 사이의 랜덤 정수 발생
+      const randNum = Math.floor(Math.random() * 3);
+      
+      boxes[idx].innerHTML = randNum;
+      boxValues[idx] = randNum;
+      isClicked[idx] = true;
+
+      // 3개 박스가 모두 한번씩 클릭되었는지 확인하여 결과 판정 실행
+      if (isClicked[0] && isClicked[1] && isClicked[2]) {
+        checkResult();
+      }
+    }
+
+    /**
+     * 승패 조건을 판정하고 메시지를 출력합니다.
+     */
+    function checkResult() {
+      if (boxValues[0] === boxValues[1] && boxValues[1] === boxValues[2]) {
+        resultMsg.innerHTML = "Success(click here to do again)";
+      } else {
+        resultMsg.innerHTML = "fail(click here to do again)";
+      }
+
+      // 메시지 클릭 시 게임 리셋이 가능하게 리스너 바인딩
+      resultMsg.onclick = resetGame;
+      isGameOver = true;
+    }
+
+    /**
+     * 게임판 전체를 복구하는 초기화 함수
+     */
+    function resetGame() {
+      boxes.forEach(box => {
+        box.innerHTML = "0";
+      });
+      isClicked = [false, false, false];
+      boxValues = [0, 0, 0];
+      isGameOver = false;
+      resultMsg.innerHTML = "";
+      resultMsg.onclick = null;
+    }
+  </script>
+</body>
+</html>

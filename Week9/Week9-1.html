@@ -1,0 +1,39 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <title>Visibility 프로퍼티</title>
+  </head>
+  <script>
+    function answer() {
+      var spanArray = document.getElementsByTagName("span");
+      for (var i = 0; i < spanArray.length; i++) {
+        var s = spanArray[i];
+        if (s.style.visibility == "hidden" || s.style.visibility == "") {
+          s.style.visibility = "visible";
+        } else {
+          s.style.visibility = "hidden";
+        }
+      }
+    }
+  </script>
+  <body>
+    <h3>
+      다음 빈 곳에 숨은 단어? <button onclick="answer()">show/hide</button>
+    </h3>
+    <hr />
+    <ul>
+      <li>
+        I (<span style="visibility: hidden; color: blue">love</span>) you.
+      </li>
+      <li>
+        CSS is Cascading (<span style="visibility: hidden; color: blue"
+          >Style</span
+        >) Sheet.
+      </li>
+      <li>
+        응답하라 (<span style="visibility: hidden; color: blue">1988</span>).
+      </li>
+    </ul>
+  </body>
+</html>

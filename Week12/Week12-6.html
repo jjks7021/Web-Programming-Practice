@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>캔버스에 파이 차트 그리기</title>
+    <style>
+      body {
+        font-family: sans-serif;
+        padding: 20px;
+        background-color: #ffffff;
+      }
+      h1 {
+        font-size: 22px;
+        margin-bottom: 20px;
+      }
+      hr {
+        border: 0;
+        height: 1px;
+        background: #ccc;
+        margin-bottom: 20px;
+      }
+
+      /* 폼 레이아웃 설정 */
+      .form-container {
+        width: 700px;
+        margin-bottom: 15px;
+        font-size: 14px;
+      }
+      .form-row {
+        display: flex;
+        align-items: center;
+        margin-bottom: 8px;
+        gap: 15px;
+      }
+      .input-group {
+        display: flex;
+        align-items: center;
+      }
+      .input-group label {
+        margin-right: 5px;
+        font-weight: bold;
+      }
+      .input-group input {
+        width: 150px;
+        padding: 3px;
+        border: 1px solid #767676;
+        margin-right: 5px;
+      }
+      button {
+        padding: 3px 10px;
+        cursor: pointer;
+      }
+
+      /* 캔버스 영역 */
+      .canvas-container {
+        background-color: #f0f5fa; /* 이미지와 유사한 배경색 */
+        padding: 20px;
+        display: inline-block;
+      }
+      canvas {
+        display: block;
+        background-color: transparent;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>학점 별 학생 수를 입력하면 파이 차트로 비율 그리기</h1>
+    <hr />
+
+    <div class="form-container">
+      <div class="form-row">
+        <div class="input-group">
+          <label>A</label>
+          <input type="number" id="gradeA" value="10" /> 명
+        </div>
+        <div class="input-group">
+          <label>B</label>
+          <input type="number" id="gradeB" value="20" /> 명
+        </div>
+        <div class="input-group">
+          <label>C</label>
+          <input type="number" id="gradeC" value="15" /> 명
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="input-group">
+          <label>D</label>
+          <input type="number" id="gradeD" value="2" /> 명
+        </div>
+        <div class="input-group">
+          <label>F</label>
+          <input type="number" id="gradeF" value="2" /> 명
+        </div>
+        <button onclick="drawPieChart()">차트그리기</button>
+      </div>
+    </div>
+
+    <div class="canvas-container">
+      <canvas id="chartCanvas" width="650" height="400"></canvas>
+    </div>
+
+    <script>
+      const canvas = document.getElementById("chartCanvas");
+      const ctx = canvas.getContext("2d");
+
+      function drawPieChart() {
+        // 1. 기존 캔버스 초기화
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        // 2. 입력된 학생 수 가져오기 (비어있으면 0 처리)
+        const countA = parseFloat(document.getElementById("gradeA").value) || 0;
+        const countB = parseFloat(document.getElementById("gradeB").value) || 0;
+        const countC = parseFloat(document.getElementById("gradeC").value) || 0;
+        const countD = parseFloat(document.getElementById("gradeD").value) || 0;
+        const countF = parseFloat(document.getElementById("gradeF").value) || 0;
+
+        const total = countA + countB + countC + countD + countF;
+
+        // 학생 수가 총 0명이면 차트를 그리지 않음
+        if (total === 0) return;
+
+        // 3. 데이터 구조화 (학점명, 학생수, 예시 이미지와 매칭된 색상)
+        const data = [
+          { label: "A", count: countA, color: "blue" },
+          { label: "B", count: countB, color: "green" },
+          { label: "C", count: countC, color: "yellow" },
+          { label: "D", count: countD, color: "magenta" },
+          { label: "F", count: countF, color: "red" },
+        ];
+
+        // 4. 차트 레이아웃 설정
+        const centerX = 350; // 원의 중심 X 좌표 (우측 배치)
+        const centerY = 200; // 원의 중심 Y 좌표
+        const radius = 150; // 반지름
+
+        // 예시 이미지의 시작 각도(A학점의 시작선이 우측 수평선)에 맞추기 위해 0부터 시작
+        let startAngle = 0;
+
+        // 텍스트 범례 출력을 위한 초기 Y 위치 (좌측 상단 배치)
+        let textY = 50;
+        ctx.font = "16px sans-serif";
+
+        // 5. 데이터 순회하며 부채꼴 및 범례 그리기
+        data.forEach((item) => {
+          // 비율 계산
+          const percentage = (item.count / total) * 100;
+          // 정수형태로 반올림 처리한 비율 문자열 생성
+          const percentText = Math.round(percentage);
+
+          // --- [좌측 범례 텍스트 그리기] ---
+          ctx.fillStyle = item.color;
+          ctx.fillText(
+            `${item.label} 학점${percentText}% : ${item.color}`,
+            30,
+            textY,
+          );
+          textY += 22; // 다음 줄로 이동
+
+          // --- [우측 파이 부채꼴 그리기] ---
+          // 해당 항목이 차지하는 라디안 각도 계산 (비율 * 2 * PI)
+          const sliceAngle = (item.count / total) * Math.PI * 2;
+
+          ctx.fillStyle = item.color;
+          ctx.beginPath();
+          ctx.moveTo(centerX, centerY); // 중심점으로 이동
+          // 아크 그리기 (시작각도부터 시작각도 + 중심각까지)
+          ctx.arc(
+            centerX,
+            centerY,
+            radius,
+            startAngle,
+            startAngle + sliceAngle,
+          );
+          ctx.closePath(); // 중심점과 연결하여 부채꼴 닫기
+          ctx.fill();
+
+          // 다음 부채꼴을 위해 시작 각도를 현재 끝난 각도로 업데이트
+          startAngle += sliceAngle;
+        });
+      }
+
+      // 페이지 로드 시 예시 데이터로 처음 한 번 그려두기
+      window.onload = drawPieChart;
+    </script>
+  </body>
+</html>

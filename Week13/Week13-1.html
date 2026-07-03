@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>사각형 안에서 반사되면서 움직이는 공</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      margin: 20px;
+      background-color: #ffffff;
+      color: #000000;
+    }
+
+    canvas {
+      background-color: yellow;
+      border: 1px solid black;
+    }
+  </style>
+</head>
+<body>
+
+  <h3>사각형 안에서 반사되면서 움직이는 공</h3>
+  <hr>
+
+  <!-- 사각형 영역 역할을 하는 HTML5 Canvas -->
+  <canvas id="myCanvas" width="400" height="250"></canvas>
+
+  <script>
+    // 캔버스 객체와 2D 그리기 컨텍스트 획득
+    const canvas = document.getElementById("myCanvas");
+    const ctx = canvas.getContext("2d");
+
+    // 공의 속성 정의
+    const radius = 20; // 공의 반지름
+    let x = 200;       // 초기 X 좌표
+    let y = 125;       // 초기 Y 좌표
+    
+    // 이동 속도 (매 프레임 X, Y 증가량)
+    let vx = 4;
+    let vy = 3;
+
+    /**
+     * 매 프레임마다 화면을 지우고 공을 이동시켜 그리는 함수입니다.
+     */
+    function drawFrame() {
+      // 1. 이전 드로잉 클리어
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // 2. 빨간색 원(공) 그리기
+      ctx.beginPath();
+      ctx.arc(x, y, radius, 0, Math.PI * 2);
+      ctx.fillStyle = "red";
+      ctx.fill();
+      ctx.closePath();
+
+      // 3. 벽면과의 충돌 감지 및 반사각 처리
+      // X축 벽면 충돌 체크
+      if (x - radius <= 0 || x + radius >= canvas.width) {
+        vx = -vx; // 이동 방향 반전
+      }
+      // Y축 벽면 충돌 체크
+      if (y - radius <= 0 || y + radius >= canvas.height) {
+        vy = -vy; // 이동 방향 반전
+      }
+
+      // 4. 공 좌표 갱신
+      x += vx;
+      y += vy;
+    }
+
+    // 60fps 인터벌 설정하여 루프 구동
+    setInterval(drawFrame, 1000 / 60);
+  </script>
+</body>
+</html>

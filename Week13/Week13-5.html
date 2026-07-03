@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>오디오 재생</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      margin: 20px;
+      background-color: #ffffff;
+      color: #000000;
+    }
+
+    .checkbox-list {
+      margin-top: 15px;
+      margin-bottom: 15px;
+    }
+
+    .checkbox-item {
+      display: block;
+      margin-bottom: 8px;
+    }
+
+    button {
+      padding: 5px 15px;
+      cursor: pointer;
+    }
+
+    #status {
+      margin-top: 15px;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+
+  <h3>오디오 재생</h3>
+  <p>듣고 싶은 곡은 선택하고 시작 버튼을 누르면 연속하여 자동 연주합니다.</p>
+  <hr>
+
+  <!-- 오디오 표준 컨트롤러 배치 -->
+  <audio id="audio" controls>
+    웹 브라우저가 audio 태그를 지원하지 않습니다.
+  </audio>
+
+  <!-- 체크 박스 리스트 목록 -->
+  <div class="checkbox-list">
+    <label class="checkbox-item">
+      <input type="checkbox" name="song" value="media/Aegukga.mp3" data-title="애국가" checked>
+      애국가
+    </label>
+    <label class="checkbox-item">
+      <input type="checkbox" name="song" value="media/MoonGlow.mp3" data-title="Moon Glow">
+      Moon Glow
+    </label>
+    <label class="checkbox-item">
+      <input type="checkbox" name="song" value="media/EmbraceableYou.mp3" data-title="Embraceable You">
+      Embraceable You
+    </label>
+    <label class="checkbox-item">
+      <input type="checkbox" name="song" value="media/Aegukga.mp3" data-title="애국가(중복)">
+      애국가
+    </label>
+  </div>
+
+  <!-- 연주 시작 버튼 -->
+  <button onclick="startPlay()">연주시작</button>
+
+  <!-- 현재 재생 상태 메시지 출력부 -->
+  <div id="status"></div>
+
+  <script>
+    // 오디오 및 상태 메시지 변수 참조
+    const audio = document.getElementById("audio");
+    const statusDiv = document.getElementById("status");
+
+    // 재생목록 정보와 재생 인덱스 선언
+    let playlist = [];
+    let currentTrackIdx = 0;
+
+    /**
+     * 연주시작 버튼을 눌렀을 때, 체크된 트랙을 수집하고 연속 연주를 진행합니다.
+     */
+    function startPlay() {
+      const checkboxes = document.querySelectorAll('input[name="song"]');
+      playlist = []; // 초기화
+      currentTrackIdx = 0;
+
+      // 체크된 트랙들의 경로와 타이틀 수집
+      checkboxes.forEach(cb => {
+        if (cb.checked) {
+          playlist.push({
+            src: cb.value,
+            title: cb.getAttribute("data-title")
+          });
+        }
+      });
+
+      // 만약 하나도 선택하지 않았다면 반환
+      if (playlist.length === 0) {
+        alert("재생할 곡을 하나 이상 선택해 주세요.");
+        statusDiv.innerHTML = "";
+        return;
+      }
+
+      // 첫 트랙 재생 시작
+      playNext(currentTrackIdx);
+    }
+
+    /**
+     * 지정 인덱스의 곡을 재생합니다.
+     */
+    function playNext(index) {
+      // 재생 목록 범위를 초과했다면 종료
+      if (index >= playlist.length) {
+        statusDiv.innerHTML = "모든 곡 연주가 완료되었습니다.";
+        audio.src = "";
+        return;
+      }
+
+      const currentTrack = playlist[index];
+      audio.src = currentTrack.src;
+      audio.play();
+
+      // 재생 상태 문구 갱신
+      statusDiv.innerHTML = "현재 재생 중: " + currentTrack.title;
+    }
+
+    /**
+     * 오디오 재생 완료(ended) 이벤트 감지 리스너
+     */
+    audio.onended = function() {
+      // 재생 트랙 인덱스를 넘겨 다음 곡을 자동 연주합니다.
+      currentTrackIdx++;
+      playNext(currentTrackIdx);
+    };
+  </script>
+</body>
+</html>

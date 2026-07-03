@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>일기장</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      margin: 20px;
+      background-color: #ffffff;
+      color: #000000;
+    }
+    #today-display {
+      font-size: 16px;
+      margin-bottom: 10px;
+    }
+    textarea {
+      width: 400px;
+      height: 120px;
+      display: block;
+      margin-bottom: 10px;
+    }
+    button {
+      padding: 3px 8px;
+      cursor: pointer;
+      margin-right: 5px;
+      margin-bottom: 20px;
+    }
+    .diary-list {
+      margin-top: 15px;
+    }
+    .diary-item {
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+    }
+    .diary-num {
+      border: 1px solid #4ade80;
+      color: #15803d;
+      padding: 2px 8px;
+      margin-right: 10px;
+      font-weight: bold;
+      border-radius: 2px;
+      display: inline-block;
+    }
+    .diary-date {
+      font-weight: bold;
+      margin-right: 15px;
+    }
+    .diary-text {
+      color: #374151;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. 일기 쓰기 섹션 -->
+  <h3>일기쓰기</h3>
+  <hr>
+  <div id="today-display">오늘 </div>
+  <textarea id="diary-content" placeholder="오늘 있었던 일들을 기록하세요."></textarea>
+  <button onclick="saveDiary()">저장</button>
+
+  <!-- 2. 일기 보기 섹션 -->
+  <h3>일기 보기</h3>
+  <hr>
+  <div class="diary-list" id="diary-container"></div>
+
+  <script>
+    const todayDisplay = document.getElementById("today-display");
+    const container = document.getElementById("diary-container");
+    let todayKey = "";
+
+    // 페이지 로드 시 오늘 날짜를 구하고 기존 일기를 렌더링합니다.
+    window.onload = function() {
+      const now = new Date();
+      const year = now.getFullYear();
+      const month = now.getMonth() + 1;
+      const date = now.getDate();
+
+      // 날짜 키 문자열 포맷 생성
+      todayKey = year + "." + month + "." + date;
+      todayDisplay.innerHTML = "오늘 " + todayKey;
+
+      renderDiaries();
+    };
+
+    /**
+     * 일기 내용을 오늘 날짜 키로 저장하고 목록을 갱신합니다.
+     */
+    function saveDiary() {
+      const content = document.getElementById("diary-content").value.trim();
+
+      if (!content) {
+        alert("일기 내용을 작성해주세요!");
+        return;
+      }
+
+      // 로컬스토리지에 저장
+      localStorage.setItem(todayKey, content);
+      alert("일기가 저장되었습니다.");
+
+      // 입력란 비우기 및 목록 리프레시
+      document.getElementById("diary-content").value = "";
+      renderDiaries();
+    }
+
+    /**
+     * 로컬 스토리지에 기록된 일기 목록을 출력합니다.
+     */
+    function renderDiaries() {
+      container.innerHTML = "";
+
+      if (localStorage.length === 0) {
+        container.innerHTML = "저장된 일기가 없습니다.";
+        return;
+      }
+
+      let count = 1;
+      // 로컬 스토리지 순회
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        const val = localStorage.getItem(key);
+
+        // 키가 날짜 구조인지 검사하여 일기만 선별
+        if (isDateKey(key)) {
+          const itemDiv = document.createElement("div");
+          itemDiv.className = "diary-item";
+          itemDiv.innerHTML = `
+            <span class="diary-num">${count}</span>
+            <span class="diary-date">${key}</span>
+            <span class="diary-text">${val}</span>
+          `;
+          container.appendChild(itemDiv);
+          count++;
+        }
+      }
+
+      if (count === 1) {
+        container.innerHTML = "저장된 일기가 없습니다.";
+      }
+    }
+
+    /**
+     * 날짜 형식 검증용 정규식
+     */
+    function isDateKey(key) {
+      const datePattern = /^\d{4}\.\d{1,2}\.\d{1,2}$/;
+      return datePattern.test(key);
+    }
+  </script>
+</body>
+</html>

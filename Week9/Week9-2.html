@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>계산해봅시다</title>
+    <script>
+        function answer(obj) {
+            var parentDiv = obj.parentElement;
+            var str = parentDiv.innerText; 
+            
+            var parts = str.split("=");
+            var expression = parts[0];
+            
+            var result = eval(expression);
+            parentDiv.innerHTML = expression + "= " + result;
+        }
+    </script>
+ 
+</head>
+<body>
+    <h3>계산해봅시다</h3>
+    <hr>
+    <div>2 + 4 = <span onclick="answer(this)">답</span></div><br>
+    <div>4 * 20 + 64 = <span onclick="answer(this)">답</span></div><br>
+    <div>20/5 - 8 * 2 = <span onclick="answer(this)">답</span></div>
+</body>
+</html>

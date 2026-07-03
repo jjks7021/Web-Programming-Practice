@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>산수 문제를 풀어 봅시다.</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      margin: 20px;
+      background-color: #ffffff;
+      color: #000000;
+      line-height: 1.5;
+    }
+
+    .question-row {
+      margin-bottom: 12px;
+      font-size: 16px;
+    }
+
+    /* 문제 수식이 위치할 span 너비 고정 */
+    .question-text {
+      display: inline-block;
+      width: 80px;
+      font-weight: 500;
+    }
+
+    input[type="text"] {
+      width: 100px;
+      padding: 3px 6px;
+      font-size: 14px;
+    }
+
+    /* 틀린 문항 수식에 취소선을 긋기 위한 클래스 */
+    .wrong {
+      text-decoration: line-through;
+      color: #9ca3af;
+    }
+
+    .control-row {
+      margin-top: 20px;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    button {
+      padding: 4px 12px;
+      cursor: pointer;
+    }
+
+    #score-display {
+      font-size: 18px;
+      font-weight: bold;
+      color: #000000;
+    }
+  </style>
+</head>
+<body>
+
+  <h3>산수 문제를 풀어 봅시다.</h3>
+  <p>
+    자동으로 문제가 만들어집니다. 답 입력 후 채점 버튼을 누르세요.
+    다시 버튼을 누르면 새로운 문제가 출력됩니다. 나누기 결과는 정수입니다.
+  </p>
+  <hr>
+
+  <!-- 4개의 산수 수식 입력 폼 생성 -->
+  <div class="question-row">
+    <span class="question-text" id="q1"></span>
+    <input type="text" class="answer-input" id="ans1">
+  </div>
+  <div class="question-row">
+    <span class="question-text" id="q2"></span>
+    <input type="text" class="answer-input" id="ans2">
+  </div>
+  <div class="question-row">
+    <span class="question-text" id="q3"></span>
+    <input type="text" class="answer-input" id="ans3">
+  </div>
+  <div class="question-row">
+    <span class="question-text" id="q4"></span>
+    <input type="text" class="answer-input" id="ans4">
+  </div>
+
+  <!-- 채점 및 리셋 제어 영역 -->
+  <div class="control-row">
+    <button onclick="gradeQuiz()">채점</button>
+    <span id="score-display">0</span>
+    <button onclick="resetQuiz()">다시</button>
+  </div>
+
+  <script>
+    // 전역 배열에 산출 정답값들을 보관합니다.
+    let correctAnswers = [0, 0, 0, 0];
+
+    // 페이지가 열리면 즉시 난수 수식 4개를 만듭니다.
+    window.onload = function() {
+      generateQuestions();
+    };
+
+    /**
+     * 사칙연산 기호와 피연산자를 랜덤으로 섞어 4개의 수식을 생성합니다.
+     */
+    function generateQuestions() {
+      const operators = ["+", "-", "*", "/"];
+
+      // 4개의 문항 생성 루프
+      for (let i = 1; i <= 4; i++) {
+        // 1~50 사이의 두 난수 정수를 생성
+        const num1 = Math.floor(Math.random() * 50) + 1;
+        const num2 = Math.floor(Math.random() * 40) + 1;
+        // 사칙연산자 임의 취득
+        const opIdx = Math.floor(Math.random() * 4);
+        const op = operators[opIdx];
+
+        let result = 0;
+        let expression = num1 + op + num2;
+
+        // 연산자에 따른 연산 및 정답 수치 기록
+        if (op === "+") {
+          result = num1 + num2;
+        } else if (op === "-") {
+          result = num1 - num2;
+        } else if (op === "*") {
+          result = num1 * num2;
+        } else if (op === "/") {
+          // 나누기 몫 연산은 정수 값만 취급하도록 Math.floor를 적용합니다.
+          result = Math.floor(num1 / num2);
+        }
+
+        // 구한 정답을 전역 배열의 인덱스에 매칭
+        correctAnswers[i - 1] = result;
+
+        // 화면 수식 텍스트 바인딩
+        document.getElementById("q" + i).innerHTML = expression;
+      }
+    }
+
+    /**
+     * 입력된 값과 정답 배열을 비교해 취소선 적용 및 점수를 산출합니다.
+     */
+    function gradeQuiz() {
+      let score = 0;
+
+      // 4개 입력칸을 순회하여 채점 수행
+      for (let i = 1; i <= 4; i++) {
+        const userInputRaw = document.getElementById("ans" + i).value.trim();
+        const questionTextSpan = document.getElementById("q" + i);
+
+        // 입력창이 빈 경우 0점 처리하고 취소선 처리 대상이 됨
+        const userValue = parseInt(userInputRaw);
+
+        // 정답과 유저 입력 대조
+        if (!isNaN(userValue) && userValue === correctAnswers[i - 1]) {
+          score++;
+          // 정답 문항은 혹시 이전에 있던 틀린 취소선 스타일을 해제합니다.
+          questionTextSpan.classList.remove("wrong");
+        } else {
+          // 틀린 문항은 텍스트에 취소선을 씌웁니다.
+          questionTextSpan.classList.add("wrong");
+        }
+      }
+
+      // 맞은 개수를 갱신합니다.
+      document.getElementById("score-display").innerHTML = score;
+    }
+
+    /**
+     * 문제를 모두 새롭게 갱신하고 모든 입출력을 리셋합니다.
+     */
+    function resetQuiz() {
+      // 1. 모든 입력창 비우기 및 취소선 클래스 지우기
+      for (let i = 1; i <= 4; i++) {
+        document.getElementById("ans" + i).value = "";
+        document.getElementById("q" + i).classList.remove("wrong");
+      }
+
+      // 2. 점수판 초기화
+      document.getElementById("score-display").innerHTML = "0";
+
+      // 3. 새 수식 생성
+      generateQuestions();
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>캔버스에 마우스 드래깅으로 그림 그리기</title>
+    <style>
+      body {
+        font-family: sans-serif;
+        padding: 20px;
+        background-color: #ffffff;
+      }
+      h1 {
+        font-size: 22px;
+        margin-bottom: 20px;
+      }
+      hr {
+        border: 0;
+        height: 1px;
+        background: #ccc;
+        margin-bottom: 20px;
+      }
+      /* 캔버스 영역 컨테이너 스타일 */
+      .canvas-container {
+        background-color: #f0f5fa; /* 이미지와 일치하는 연한 푸른빛 배경 */
+        padding: 20px;
+        display: inline-block;
+      }
+      canvas {
+        display: block;
+        background-color: transparent;
+        cursor: crosshair;
+      }
+      /* 하단 컨트롤러 레이아웃 */
+      .controls {
+        margin-top: 15px;
+        display: flex;
+        gap: 20px;
+        font-size: 14px;
+        align-items: center;
+      }
+      .controls input[type="number"] {
+        width: 50px;
+        padding: 2px;
+      }
+      .controls input[type="color"] {
+        width: 40px;
+        height: 25px;
+        padding: 0;
+        border: 1px solid #ccc;
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>마우스를 누른 채 드래깅하여 그림을 그려 보세요</h1>
+    <hr />
+
+    <div class="canvas-container">
+      <canvas id="paintCanvas" width="550" height="400"></canvas>
+    </div>
+
+    <div class="controls">
+      <div>
+        <label for="lineWidth">선굵기 :</label>
+        <input type="number" id="lineWidth" value="3" min="1" max="20" />
+      </div>
+      <div>
+        <label for="strokeColor">선 색 :</label>
+        <input type="color" id="strokeColor" value="#00ff00" />
+      </div>
+    </div>
+
+    <script>
+      const canvas = document.getElementById("paintCanvas");
+      const ctx = canvas.getContext("2d");
+
+      // 입력 요소 가져오기
+      const lineWidthInput = document.getElementById("lineWidth");
+      const strokeColorInput = document.getElementById("strokeColor");
+
+      // 드래그 및 드로잉 상태 관리 변수
+      let isDrawing = false;
+
+      // 부드러운 선 표현을 위한 캡 스타일 설정
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+
+      // 1. 마우스를 누르는 순간 (그리기 시작)
+      canvas.addEventListener("mousedown", (e) => {
+        isDrawing = true;
+
+        // 그릴 때마다 사용자가 변경한 굵기와 색상을 실시간 반영
+        ctx.lineWidth = lineWidthInput.value;
+        ctx.strokeStyle = strokeColorInput.value;
+
+        // 새로운 선 경로 시작
+        ctx.beginPath();
+
+        // 현재 마우스 좌표로 경로의 시작점 이동
+        const rect = canvas.getBoundingClientRect();
+        const mouseX = e.clientX - rect.left;
+        const mouseY = e.clientY - rect.top;
+        ctx.moveTo(mouseX, mouseY);
+      });
+
+      // 2. 마우스를 누른 채로 움직일 때 (그림 그리기)
+      canvas.addEventListener("mousemove", (e) => {
+        if (!isDrawing) return; // 마우스가 눌려있지 않으면 함수 종료
+
+        const rect = canvas.getBoundingClientRect();
+        const mouseX = e.clientX - rect.left;
+        const mouseY = e.clientY - rect.top;
+
+        // 마우스가 움직이는 경로를 따라 선을 잇고 화면에 표시
+        ctx.lineTo(mouseX, mouseY);
+        ctx.stroke();
+      });
+
+      // 3. 마우스를 떼거나 캔버스를 벗어날 때 (그리기 멈춤)
+      function stopDrawing() {
+        isDrawing = false;
+      }
+
+      canvas.addEventListener("mouseup", stopDrawing);
+      canvas.addEventListener("mouseleave", stopDrawing);
+    </script>
+  </body>
+</html>
